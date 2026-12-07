@@ -36,3 +36,16 @@
   margin: 0;
   font-size: 0.9rem;
 }
+
+/* Etapa 10: rândul cu bifa „Instalat”, pe o singură linie */
+.form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--steam-blue);
+}

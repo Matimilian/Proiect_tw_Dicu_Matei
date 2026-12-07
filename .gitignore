@@ -1,0 +1,4 @@
+# Parolele stau doar local; pe GitHub ajung numai fișierele .env.example
+.env
+node_modules
+dist

@@ -52,3 +52,26 @@
   margin: 0;
   color: var(--text-light);
 }
+
+/* Etapa 10: butoanele de sub detalii și butonul de anulare */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.cancel {
+  margin-top: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cancel:hover {
+  background: rgba(128, 128, 128, 0.15);
+}

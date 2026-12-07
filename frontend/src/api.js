@@ -40,3 +40,8 @@ export function updateJoc(id, changes) {
 export function deleteJoc(id) {
   return request(`/jocuri/${id}`, { method: "DELETE" });
 }
+
+// Etapa 10: a doua tabelă, pentru select-ul din formular
+export function fetchPlatforme() {
+  return request("/platforme");
+}

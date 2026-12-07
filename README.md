@@ -36,20 +36,32 @@ Four pages behind React Router: the store with the form and the library (`/`), a
 ## Stage 9: own backend
 json-server is gone. The API is an Express 5 server in `backend/`, with REST routes for `/jocuri` (list, one game, add, change, delete), server side validation and CORS. The title is required and has at most 100 characters, the genre must be one of `actiune`, `rpg`, `strategie`, `indie` (the same values as `frontend/src/constants.js`), and `instalat` must be true or false; anything else the client sends is ignored. Errors always come back as `{ "error": "..." }`, with 400 for bad data and 404 for a game or route that does not exist, and the React app shows that message. Data is still kept in memory and resets on restart.
 
+## Stage 10: MariaDB and full CRUD
+Data moved from the server's memory to MariaDB, which runs in Docker (`docker-compose.yml`, image `mariadb:11.4`, a named volume so data survives restarts). `database/schema.sql` creates three tables: `users`, `platforme` (PC, PlayStation, Xbox, Nintendo Switch) and `jocuri`, with foreign keys (`ON DELETE CASCADE` to the user, `ON DELETE SET NULL` to the platform), an `ENUM` for `gen` (same values as `validation.js` and `constants.js`) and a `BOOLEAN` for `instalat`. The backend uses a `mysql2` connection pool, the passwords live in `.env` files that are not on GitHub, the app connects with its own user (not root), and the server checks the database connection before it starts. Every query is parameterized (`?`), and a `LEFT JOIN` brings the platform name with every game. A platform id that does not exist returns 400, not 500. The form is reused for adding and editing; the detail page can now edit and delete a game, so CRUD is complete from the interface.
+
 ## How to run
+Needs Docker Desktop (running) and Node.js.
 ```bash
-cd backend && npm install && npm run dev     # terminal 1, http://localhost:3001/jocuri
-cd frontend && npm install && npm run dev    # terminal 2, http://localhost:5173
+cp .env.example .env                                     # database passwords, then change them
+docker compose up -d                                     # MariaDB; wait for "healthy" in docker compose ps
+cd backend && cp .env.example .env && npm install && npm run dev   # terminal 1, http://localhost:3001/jocuri
+cd frontend && npm install && npm run dev                # terminal 2, http://localhost:5173
 ```
-Then open the address printed in the terminal (usually http://localhost:5173). `backend/.env.example` lists the port and the allowed origin (`CORS_ORIGIN`).
+The `DB_*` values in `backend/.env` must match the ones in the root `.env`. `docker compose down` stops the database and keeps the data; `docker compose down -v` deletes it, so `database/schema.sql` runs again on the next `up -d` (back to the test data).
+
+Looking at the data without installing a client:
+```bash
+docker compose exec db mariadb -u beam -p beam -t -e "SELECT j.id, j.titlu, j.instalat, j.gen, p.nume AS platforma FROM jocuri j LEFT JOIN platforme p ON p.id = j.platforma_id"
+```
 
 Testing the API without the interface (Git Bash):
 ```bash
 curl -s -w ' -> %{http_code}\n' http://localhost:3001/jocuri
-curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d '{"titlu":"Hades","gen":"indie"}'
-curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d '{"titlu":""}'
-curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/jocuri/6 -H "Content-Type: application/json" -d '{"instalat":true}'
-curl -s -w ' -> %{http_code}\n' -X DELETE http://localhost:3001/jocuri/6
+curl -s -w ' -> %{http_code}\n' http://localhost:3001/platforme
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d '{"titlu":"Hades","gen":"indie","platforma_id":1}'
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d '{"titlu":"Lab","platforma_id":99}'
+curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d "{\"titlu\":\"x'); DROP TABLE jocuri; --\"}"
+curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/jocuri/1 -H "Content-Type: application/json" -d '{"instalat":false,"platforma_id":null}'
 curl -s -w ' -> %{http_code}\n' http://localhost:3001/jocuri/999
 ```
 
@@ -63,7 +75,8 @@ curl -s -w ' -> %{http_code}\n' http://localhost:3001/jocuri/999
 - [x] Stage 7: form and validation
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
-- [ ] Stage 10: MariaDB and full CRUD
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
 
 ## Stage 2 Checklist
 | ID | Requirement | Where (permalink) | How to check |

@@ -26,6 +26,10 @@ export default function JocCard({ joc, onToggle, onDelete }) {
             {joc.titlu}
           </Link>
           <span className="badge">{ETICHETE_GEN[joc.gen]}</span>
+          {/* numele platformei vine de la server, prin JOIN */}
+          {joc.platforma_nume && (
+            <span className={styles.platforma}>{joc.platforma_nume}</span>
+          )}
         </div>
       </div>
 

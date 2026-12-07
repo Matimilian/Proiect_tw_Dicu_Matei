@@ -83,3 +83,14 @@
     display: none;
   }
 }
+
+/* Etapa 10: eticheta platformei, lângă badge-ul de gen */
+.platforma {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 999px;
+  color: var(--text-muted);
+}

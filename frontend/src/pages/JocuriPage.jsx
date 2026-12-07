@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
 import JocList from "../components/JocList.jsx";
 import JocForm from "../components/JocForm.jsx";
-import { createJoc, deleteJoc, fetchJocuri, updateJoc } from "../api.js";
+import {
+  createJoc,
+  deleteJoc,
+  fetchJocuri,
+  fetchPlatforme,
+  updateJoc,
+} from "../api.js";
 import styles from "./JocuriPage.module.css";
 
 // Pagina principală: formularul și librăria (tot ce era în App.jsx la Etapa 7)
 export default function JocuriPage() {
-  // Datele vin de la serverul Express din backend/, deci lista pornește goală
+  // Datele vin de la serverul Express (și din MariaDB), deci lista pornește goală
   const [jocuri, setJocuri] = useState([]);
+  const [platforme, setPlatforme] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -17,8 +24,15 @@ export default function JocuriPage() {
 
     async function load() {
       try {
-        const data = await fetchJocuri();
-        if (!ignore) setJocuri(data);
+        // cele două cereri pleacă în paralel
+        const [dateJocuri, datePlatforme] = await Promise.all([
+          fetchJocuri(),
+          fetchPlatforme(),
+        ]);
+        if (!ignore) {
+          setJocuri(dateJocuri);
+          setPlatforme(datePlatforme);
+        }
       } catch (err) {
         if (!ignore) setError(err.message);
       } finally {
@@ -35,8 +49,8 @@ export default function JocuriPage() {
   // Întâi serverul, apoi state-ul: pe ecran ajunge doar ce s-a salvat.
   // Fără try: eroarea ajunge înapoi în formular, care o afișează lângă câmpuri.
   async function handleAdd(joc) {
-    const creat = await createJoc(joc); // serverul întoarce jocul cu id
-    setJocuri((prev) => [...prev, creat]);
+    const creat = await createJoc(joc); // serverul întoarce jocul cu id și platformă
+    setJocuri((prev) => [creat, ...prev]); // cele mai noi primele, ca la server
   }
 
   async function handleToggle(id) {
@@ -79,7 +93,7 @@ export default function JocuriPage() {
         <div className={styles.grid}>
           <div className={styles.formBox}>
             <h3 className={styles.subTitle}>Adaugă joc</h3>
-            <JocForm onAdd={handleAdd} />
+            <JocForm platforme={platforme} onSubmit={handleAdd} />
           </div>
 
           <div className={styles.listBox}>

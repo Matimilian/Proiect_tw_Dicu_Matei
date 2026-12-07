@@ -2,5 +2,6 @@
   "resource": "jocuri",
   "title": "titlu",
   "done": "instalat",
-  "sample": { "gen": "rpg" }
+  "sample": { "gen": "rpg", "platforma_id": 1 },
+  "categories": "platforme"
 }

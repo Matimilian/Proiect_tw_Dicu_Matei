@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import jocuriRouter from "./routes/jocuri.js";
+import platformeRouter from "./routes/platforme.js";
 
 const app = express();
 
@@ -17,6 +18,8 @@ app.get("/health", (req, res) => {
 
 // Resursa temei Beam (cheia "resource" din tw.json)
 app.use("/jocuri", jocuriRouter);
+// A doua tabelă (cheia "categories" din tw.json)
+app.use("/platforme", platformeRouter);
 
 // Rută necunoscută
 app.use((req, res) => {
@@ -26,6 +29,10 @@ app.use((req, res) => {
 // Tratare centralizată a erorilor (Express 5 trimite aici și erorile async).
 // next rămâne în listă: Express recunoaște funcția după cei patru parametri.
 app.use((err, req, res, next) => {
+  // Cheie străină invalidă, de exemplu platforma_id inexistent
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "Platforma nu există" });
+  }
   console.error(err);
   const status = err.status || 500;
   res.status(status).json({ error: status === 500 ? "Eroare internă" : err.message });

@@ -193,6 +193,19 @@ docker compose exec db mariadb -u beam -p beam -t -e "SELECT id, email, parola_h
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/README.md), [ai-log/etapa-10.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [Stage 10: MariaDB and full CRUD](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/commit/b3d4a98a23100f285a78c4d97a8d438807b1583d) | commit history |
 
+## Stage 11 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L27-L55](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/backend/src/routes/auth.js#L27-L55) | `SELECT parola_hash FROM users` |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L58-L73](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/backend/src/routes/auth.js#L58-L73) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L26](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/backend/src/app.js#L26), [middleware/auth.js](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/backend/src/middleware/auth.js) | curl without header |
+| S11-R4 | two users see different lists | [routes/jocuri.js#L46-L53](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/backend/src/routes/jocuri.js#L46-L53) (`req.user.id`) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/jocuri.js#L31-L44](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/backend/src/routes/jocuri.js#L31-L44) (`loadJoc`) | curl with Ana's token on Bogdan's id (4) |
+| S11-R6 | user_id comes only from req.user.id | [routes/jocuri.js](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/backend/src/routes/jocuri.js) | search for `DEMO_USER_ID`, `req.body.user_id` |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L12-L26](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/frontend/src/auth/AuthContext.jsx#L12-L26), [Layout.jsx#L50](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/frontend/src/components/Layout.jsx#L50) | refresh, then Ieșire |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/README.md), [ai-log/etapa-11.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/8cd5702fe31d20823abd9ad502b2563fc24e0277/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [Stage 11: authentication with JWT](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/commit/8cd5702fe31d20823abd9ad502b2563fc24e0277) | commit history |
+
 # Stage 1: AI log
 ## Tools
 - Gemini

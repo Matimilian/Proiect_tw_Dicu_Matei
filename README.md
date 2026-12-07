@@ -169,6 +169,19 @@ curl -s -w ' -> %{http_code}\n' http://localhost:3001/jocuri/999
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/77ebda0bcf35a552a3a73501ee1182a68e974f8d/README.md), [ai-log/etapa-09.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/77ebda0bcf35a552a3a73501ee1182a68e974f8d/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [Stage 9: own backend with Express](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/commit/77ebda0bcf35a552a3a73501ee1182a68e974f8d) | commit history |
 
+## Stage 10 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L18-L45](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/database/schema.sql#L18-L45) | read; `SHOW TABLES` in the container |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/docker-compose.yml#L17-L21) (volume `db_data`) | restart, refresh |
+| S10-R3 | list shows the platform name via JOIN | [routes/jocuri.js#L11-L16](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/backend/src/routes/jocuri.js#L11-L16) (`SELECT_JOC`), [JocCard.jsx#L30-L32](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/frontend/src/components/JocCard.jsx#L30-L32) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [JocDetaliuPage.jsx#L43-L56](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/frontend/src/pages/JocDetaliuPage.jsx#L43-L56), [JocDetaliuPage.jsx#L84-L134](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/frontend/src/pages/JocDetaliuPage.jsx#L84-L134), [JocForm.jsx](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/frontend/src/components/JocForm.jsx) | try each |
+| S10-R5 | no SQL built from client values | [routes/jocuri.js](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/backend/src/routes/jocuri.js) (all queries use `?`) | search for `${` in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/.gitignore), [backend/.env.example](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/backend/.env.example), [.env.example](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/.env.example) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/docker-compose.yml), [schema.sql#L46-L58](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/database/schema.sql#L46-L58) (test data) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/README.md), [ai-log/etapa-10.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/b3d4a98a23100f285a78c4d97a8d438807b1583d/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [Stage 10: MariaDB and full CRUD](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/commit/b3d4a98a23100f285a78c4d97a8d438807b1583d) | commit history |
+
 # Stage 1: AI log
 ## Tools
 - Gemini

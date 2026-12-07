@@ -1,4 +1,4 @@
--- Schema Beam, Etapa 10
+-- Schema Beam, etapele 10 și 11
 -- Rulează automat la prima pornire a containerului de MariaDB
 -- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
 -- Tabela entității este "jocuri"; a doua tabelă este "platforme".
@@ -47,13 +47,17 @@ CREATE TABLE jocuri (
 -- Date inițiale
 INSERT INTO platforme (nume) VALUES ('PC'), ('PlayStation'), ('Xbox'), ('Nintendo Switch');
 
--- Etapa 10: utilizator demo; autentificarea vine în Etapa 11 (parola nu este folosită încă)
-INSERT INTO users (id, nume, email, parola_hash)
-VALUES (1, 'Utilizator Demo', 'demo@beam.local', 'not-set-until-s11');
+-- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@beam.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@beam.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
+-- Jocuri diferite pentru fiecare utilizator, ca separarea datelor să se vadă
 INSERT INTO jocuri (user_id, platforma_id, titlu, instalat, gen) VALUES
   (1, 1, 'The Witcher 3: Wild Hunt', TRUE, 'rpg'),
   (1, 1, 'Counter-Strike 2', FALSE, 'actiune'),
   (1, 4, 'Stardew Valley', TRUE, 'indie'),
-  (1, 2, 'Elden Ring', FALSE, 'actiune'),
-  (1, NULL, 'Baldur''s Gate 3', TRUE, 'rpg');
+  (2, 2, 'Elden Ring', FALSE, 'actiune'),
+  (2, NULL, 'Baldur''s Gate 3', TRUE, 'rpg');

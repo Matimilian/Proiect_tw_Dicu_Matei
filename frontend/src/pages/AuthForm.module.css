@@ -1,0 +1,50 @@
+/* Stilurile comune paginilor de autentificare și cont nou */
+.wrap {
+  max-width: 420px;
+  margin: 40px auto;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.form input {
+  padding: 8px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 4px;
+  background: var(--bg-main);
+  color: var(--text-light);
+  font: inherit;
+}
+
+.form input:focus {
+  outline: 2px solid var(--steam-blue);
+  outline-offset: 1px;
+}
+
+.form :global(.error) {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.alt {
+  margin: 16px 0 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.demo {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}

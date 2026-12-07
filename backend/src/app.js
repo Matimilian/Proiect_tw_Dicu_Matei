@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import jocuriRouter from "./routes/jocuri.js";
 import platformeRouter from "./routes/platforme.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -16,8 +18,12 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-// Resursa temei Beam (cheia "resource" din tw.json)
-app.use("/jocuri", jocuriRouter);
+// Înregistrare, autentificare, utilizatorul curent
+app.use("/auth", authRouter);
+
+// Resursa temei Beam (cheia "resource" din tw.json).
+// Tot ce e sub /jocuri cere un token valid.
+app.use("/jocuri", requireAuth, jocuriRouter);
 // A doua tabelă (cheia "categories" din tw.json)
 app.use("/platforme", platformeRouter);
 

@@ -39,15 +39,18 @@ json-server is gone. The API is an Express 5 server in `backend/`, with REST rou
 ## Stage 10: MariaDB and full CRUD
 Data moved from the server's memory to MariaDB, which runs in Docker (`docker-compose.yml`, image `mariadb:11.4`, a named volume so data survives restarts). `database/schema.sql` creates three tables: `users`, `platforme` (PC, PlayStation, Xbox, Nintendo Switch) and `jocuri`, with foreign keys (`ON DELETE CASCADE` to the user, `ON DELETE SET NULL` to the platform), an `ENUM` for `gen` (same values as `validation.js` and `constants.js`) and a `BOOLEAN` for `instalat`. The backend uses a `mysql2` connection pool, the passwords live in `.env` files that are not on GitHub, the app connects with its own user (not root), and the server checks the database connection before it starts. Every query is parameterized (`?`), and a `LEFT JOIN` brings the platform name with every game. A platform id that does not exist returns 400, not 500. The form is reused for adding and editing; the detail page can now edit and delete a game, so CRUD is complete from the interface.
 
+## Stage 11: authentication
+Register and login with passwords stored only as bcrypt hashes and JWT tokens (`/auth/register`, `/auth/login`, `/auth/me`). Every game belongs to a user: the `requireAuth` middleware protects `/jocuri`, and the user id always comes from the token (`req.user.id`), never from the request body, so each user sees only their own library and gets 404 on someone else's game. A wrong email and a wrong password get the same 401 message, a used email gets 409, and the server refuses to start without a `JWT_SECRET` of at least 32 characters. In React, an `AuthContext` keeps the current user, `ProtectedRoute` sends visitors to `/login` and back to the page they asked for, the token is sent automatically by `api.js`, a refresh keeps the session (checked with `/auth/me`) and an expired token logs the user out. Demo accounts: ana@beam.local and bogdan@beam.local, password parola123.
+
 ## How to run
 Needs Docker Desktop (running) and Node.js.
 ```bash
 cp .env.example .env                                     # database passwords, then change them
 docker compose up -d                                     # MariaDB; wait for "healthy" in docker compose ps
-cd backend && cp .env.example .env && npm install && npm run dev   # terminal 1, http://localhost:3001/jocuri
+cd backend && cp .env.example .env && npm install && npm run dev   # terminal 1, http://localhost:3001/health
 cd frontend && npm install && npm run dev                # terminal 2, http://localhost:5173
 ```
-The `DB_*` values in `backend/.env` must match the ones in the root `.env`. `docker compose down` stops the database and keeps the data; `docker compose down -v` deletes it, so `database/schema.sql` runs again on the next `up -d` (back to the test data).
+The `DB_*` values in `backend/.env` must match the ones in the root `.env`, and `JWT_SECRET` in `backend/.env` gets a new random value: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. `docker compose down` stops the database and keeps the data; `docker compose down -v` deletes it, so `database/schema.sql` runs again on the next `up -d` (back to the test data).
 
 Looking at the data without installing a client:
 ```bash
@@ -56,13 +59,20 @@ docker compose exec db mariadb -u beam -p beam -t -e "SELECT j.id, j.titlu, j.in
 
 Testing the API without the interface (Git Bash):
 ```bash
-curl -s -w ' -> %{http_code}\n' http://localhost:3001/jocuri
-curl -s -w ' -> %{http_code}\n' http://localhost:3001/platforme
-curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d '{"titlu":"Hades","gen":"indie","platforma_id":1}'
-curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d '{"titlu":"Lab","platforma_id":99}'
-curl -s -w ' -> %{http_code}\n' -X POST http://localhost:3001/jocuri -H "Content-Type: application/json" -d "{\"titlu\":\"x'); DROP TABLE jocuri; --\"}"
-curl -s -w ' -> %{http_code}\n' -X PATCH http://localhost:3001/jocuri/1 -H "Content-Type: application/json" -d '{"instalat":false,"platforma_id":null}'
-curl -s -w ' -> %{http_code}\n' http://localhost:3001/jocuri/999
+TOKEN=$(curl -s -X POST localhost:3001/auth/login -H "Content-Type: application/json" \
+  -d '{"email":"ana@beam.local","parola":"parola123"}' \
+  | node -pe "JSON.parse(require('fs').readFileSync(0)).token")
+A="Authorization: Bearer $TOKEN"
+curl -s -w ' -> %{http_code}\n' localhost:3001/jocuri                     # 401, no token
+curl -s -w ' -> %{http_code}\n' -H "$A" localhost:3001/jocuri             # only Ana's games
+curl -s -w ' -> %{http_code}\n' -H "$A" localhost:3001/jocuri/4           # Bogdan's game: 404
+curl -s -w ' -> %{http_code}\n' localhost:3001/platforme
+curl -s -w ' -> %{http_code}\n' -X POST localhost:3001/jocuri -H "$A" -H "Content-Type: application/json" -d '{"titlu":"Hades","gen":"indie","platforma_id":1}'
+curl -s -w ' -> %{http_code}\n' -X POST localhost:3001/jocuri -H "$A" -H "Content-Type: application/json" -d '{"titlu":"Lab","platforma_id":99}'
+curl -s -w ' -> %{http_code}\n' -X POST localhost:3001/jocuri -H "$A" -H "Content-Type: application/json" -d "{\"titlu\":\"x'); DROP TABLE jocuri; --\"}"
+curl -s -w ' -> %{http_code}\n' -X POST localhost:3001/auth/login -H "Content-Type: application/json" -d '{"email":"ana@beam.local","parola":"gresita"}'
+curl -s -w ' -> %{http_code}\n' -X POST localhost:3001/auth/register -H "Content-Type: application/json" -d '{"nume":"Maria","email":"maria@beam.local","parola":"secreta123"}'
+docker compose exec db mariadb -u beam -p beam -t -e "SELECT id, email, parola_hash FROM users"
 ```
 
 ## Status
@@ -76,7 +86,8 @@ curl -s -w ' -> %{http_code}\n' http://localhost:3001/jocuri/999
 - [x] Stage 8: routing and detail page
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
-- [ ] Stage 11: authentication with JWT
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
 
 ## Stage 2 Checklist
 | ID | Requirement | Where (permalink) | How to check |

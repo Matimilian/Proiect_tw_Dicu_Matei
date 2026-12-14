@@ -230,6 +230,18 @@ docker compose exec db mariadb -u beam -p beam -t -e "SELECT id, email, parola_h
 | S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/41f3e0928ff027ad710b9f96210ab946f4253eb1/README.md), [ai-log/etapa-11.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/41f3e0928ff027ad710b9f96210ab946f4253eb1/ai-log/etapa-11.md) | read |
 | S11-R9 | commit "Stage 11" pushed | [Stage 11: authentication with JWT](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/commit/41f3e0928ff027ad710b9f96210ab946f4253eb1) | commit history |
 
+## Stage 12 Checklist
+| ID | Requirement | Where (permalink) | How to check |
+| --- | --- | --- | --- |
+| S12-R1 | on a clean clone, `compose up --build` starts all three services | [docker-compose.yml](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/docker-compose.yml), [backend/Dockerfile](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/backend/Dockerfile), [frontend/Dockerfile](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/frontend/Dockerfile) | clone, `cp .env.example .env`, `docker compose up --build`, `docker compose ps` |
+| S12-R2 | app opens on 8080 and login works | [docker-compose.yml#L38](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/docker-compose.yml#L38) (`CORS_ORIGIN`), [docker-compose.yml#L57](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/docker-compose.yml#L57) (`VITE_API_URL`) | open localhost:8080, log in as ana@beam.local |
+| S12-R3 | refresh on a detail page is not a 404 | [frontend/nginx.conf#L9](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/frontend/nginx.conf#L9) (`try_files`) | open a game, refresh `/jocuri/1` |
+| S12-R4 | data survives compose down + up | [docker-compose.yml#L21](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/docker-compose.yml#L21), [#L65-L66](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/docker-compose.yml#L65-L66) (`db_data`) | add a game, `docker compose down`, `docker compose up -d`, check |
+| S12-R5 | `.env.example` in the repo, `.env` not | [.env.example](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/.env.example), [.gitignore#L2](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/.gitignore#L2) | repo file list |
+| S12-R6 | `package-lock.json` committed for both projects | [backend/package-lock.json](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/backend/package-lock.json), [frontend/package-lock.json](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/frontend/package-lock.json) | repo file list |
+| S12-R7 | README Stage 12 section + AI log | [README.md#L45-L54](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/README.md#L45-L54), [ai-log/etapa-12.md](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/blob/24ea0c410b191ebc89febd511421d7e4d22470fb/ai-log/etapa-12.md) | read |
+| S12-R8 | commit "Stage 12" pushed | [Stage 12: Docker Compose](https://github.com/Matimilian/Proiect_tw_Dicu_Matei/commit/24ea0c410b191ebc89febd511421d7e4d22470fb) | commit history |
+
 # Stage 1: AI log
 ## Tools
 - Gemini

@@ -42,15 +42,38 @@ Data moved from the server's memory to MariaDB, which runs in Docker (`docker-co
 ## Stage 11: authentication
 Register and login with passwords stored only as bcrypt hashes and JWT tokens (`/auth/register`, `/auth/login`, `/auth/me`). Every game belongs to a user: the `requireAuth` middleware protects `/jocuri`, and the user id always comes from the token (`req.user.id`), never from the request body, so each user sees only their own library and gets 404 on someone else's game. A wrong email and a wrong password get the same 401 message, a used email gets 409, and the server refuses to start without a `JWT_SECRET` of at least 32 characters. In React, an `AuthContext` keeps the current user, `ProtectedRoute` sends visitors to `/login` and back to the page they asked for, the token is sent automatically by `api.js`, a refresh keeps the session (checked with `/auth/me`) and an expired token logs the user out. Demo accounts: ana@beam.local and bogdan@beam.local, password parola123.
 
-## How to run
-Needs Docker Desktop (running) and Node.js.
+## Stage 12: Docker Compose
+The whole app runs with one command: nginx serves the built frontend, Node runs the API, MariaDB keeps the data.
 ```bash
-cp .env.example .env                                     # database passwords, then change them
-docker compose up -d                                     # MariaDB; wait for "healthy" in docker compose ps
-cd backend && cp .env.example .env && npm install && npm run dev   # terminal 1, http://localhost:3001/health
-cd frontend && npm install && npm run dev                # terminal 2, http://localhost:5173
+cp .env.example .env
+docker compose up --build
 ```
-The `DB_*` values in `backend/.env` must match the ones in the root `.env`, and `JWT_SECRET` in `backend/.env` gets a new random value: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`. `docker compose down` stops the database and keeps the data; `docker compose down -v` deletes it, so `database/schema.sql` runs again on the next `up -d` (back to the test data).
+App: http://localhost:8080 · API: http://localhost:3001
+
+The backend image (`backend/Dockerfile`, `node:22-alpine`) installs only production dependencies with `npm ci` and runs as the `node` user, not root. The frontend image is built in two steps: Node runs `npm run build`, then only `dist/` is copied into an `nginx:1.27-alpine` image, so the final image has no Node and no dev tools. `frontend/nginx.conf` sends every unknown address to `index.html` (`try_files`), so refreshing `/jocuri/1` shows the detail page instead of a 404. Inside the compose network the backend reaches the database as `db`, but `VITE_API_URL` stays `http://localhost:3001`, because the React code runs in the browser, which does not know the name `backend`; Vite writes the value into the files at build time, so it is a build argument. The backend starts only after the database healthcheck passes and, if the database is still not ready, retries the connection 10 times, 3 seconds apart. Secrets come from `.env` with `${VAR:?message}`, so compose refuses to start and says what is missing. The values in `.env.example` start the app as they are, but they are public test values: change the passwords and `JWT_SECRET` in `.env`.
+
+## How to run
+With Docker Desktop running, from a fresh clone:
+```bash
+cp .env.example .env        # then change the passwords and JWT_SECRET
+docker compose up --build   # first run takes a few minutes; app on http://localhost:8080
+```
+| Command | What it does |
+| --- | --- |
+| `docker compose up --build` | builds the images and starts everything |
+| `docker compose up -d` | starts in the background, without rebuilding |
+| `docker compose ps` | state of the three services |
+| `docker compose logs -f backend` | follows the backend output |
+| `docker compose down` | stops everything, keeps the data |
+| `docker compose down -v` | stops and deletes the database, so `database/schema.sql` runs again |
+
+For development, with instant reload, the backend and frontend still run with `npm run dev` (needs Node.js). The database port is no longer published, so first uncomment the `ports` lines of the `db` service in `docker-compose.yml`, then:
+```bash
+docker compose up -d db                                            # only MariaDB
+cd backend && cp .env.example .env && npm install && npm run dev   # terminal 1, http://localhost:3001/health
+cd frontend && npm install && npm run dev                          # terminal 2, http://localhost:5173
+```
+The `DB_*` values in `backend/.env` must match the ones in the root `.env`, and `JWT_SECRET` gets a new random value: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
 
 Looking at the data without installing a client:
 ```bash
@@ -87,7 +110,8 @@ docker compose exec db mariadb -u beam -p beam -t -e "SELECT id, email, parola_h
 - [x] Stage 9: own backend with Express
 - [x] Stage 10: MariaDB and full CRUD
 - [x] Stage 11: authentication with JWT
-- [ ] Stage 12: Docker Compose
+- [x] Stage 12: Docker Compose
+- [ ] Stage 13: final presentation
 
 ## Stage 2 Checklist
 | ID | Requirement | Where (permalink) | How to check |

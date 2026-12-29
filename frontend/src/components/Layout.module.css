@@ -45,7 +45,6 @@
   color: #ffffff;
 }
 
-/* Pagina curentă, marcată de NavLink */
 .active {
   color: #ffffff;
   background-color: rgba(102, 192, 244, 0.25);
@@ -96,7 +95,6 @@
   }
 }
 
-/* Etapa 11: numele utilizatorului și butonul de ieșire */
 .user {
   padding: 0 8px;
   color: #ffffff;

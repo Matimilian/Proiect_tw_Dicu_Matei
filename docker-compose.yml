@@ -1,7 +1,3 @@
-# Toată aplicația: MariaDB, API-ul (Node) și frontendul (nginx).
-# Pornește tot: docker compose up --build   -> http://localhost:8080
-# Oprește:      docker compose down          (datele rămân)
-# Resetează:    docker compose down -v       (șterge datele, schema.sql rulează din nou)
 services:
   db:
     image: mariadb:11.4
@@ -12,14 +8,10 @@ services:
       MARIADB_DATABASE: ${DB_NAME:-beam}
       MARIADB_USER: ${DB_USER:-beam}
       MARIADB_PASSWORD: ${DB_PASSWORD:?seteaza DB_PASSWORD in .env}
-    # Portul 3306 nu mai e publicat: baza e folosită doar din rețeaua compose.
-    # Pentru un client SQL sau pentru backendul pornit cu npm run dev, se adaugă:
     # ports:
     #   - "3306:3306"
     volumes:
-      # datele rămân aici între reporniri
       - db_data:/var/lib/mysql
-      # rulează o singură dată, la prima pornire, cât timp volumul e gol
       - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
@@ -34,9 +26,8 @@ services:
     restart: unless-stopped
     environment:
       PORT: 3001
-      # frontendul din Docker e pe 8080, nu pe 5173
       CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-8080}
-      DB_HOST: db # numele serviciului ține loc de adresă în rețeaua compose
+      DB_HOST: db
       DB_PORT: 3306
       DB_USER: ${DB_USER:-beam}
       DB_PASSWORD: ${DB_PASSWORD}
@@ -53,7 +44,6 @@ services:
     build:
       context: ./frontend
       args:
-        # browserul face cererile, deci e adresa văzută de pe calculator, nu http://backend:3001
         VITE_API_URL: http://localhost:${BACKEND_PORT:-3001}
     container_name: beam-frontend
     restart: unless-stopped

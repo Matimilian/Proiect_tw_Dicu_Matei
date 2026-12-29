@@ -5,8 +5,6 @@ import styles from "./JocForm.module.css";
 const TITLU_MAX = 100;
 const GOL = { titlu: "", gen: "actiune", platforma_id: null, instalat: false };
 
-// Formular controlat, folosit și la adăugare (pagina cu lista),
-// și la editare (pagina de detaliu): primește valori inițiale și funcția de salvare.
 export default function JocForm({
   platforme = [],
   initial = GOL,
@@ -31,7 +29,7 @@ export default function JocForm({
   }
 
   async function handleSubmit(e) {
-    e.preventDefault(); // oprește reîncărcarea paginii
+    e.preventDefault();
     const mesaj = valideaza();
     if (mesaj) {
       setEroare(mesaj);
@@ -41,7 +39,6 @@ export default function JocForm({
     setTrimite(true);
     try {
       await onSubmit({ titlu: titlu.trim(), gen, platforma_id: platformaId, instalat });
-      // se golește doar dacă serverul a confirmat salvarea (și doar la adăugare)
       if (resetDupaSalvare) {
         setTitlu(GOL.titlu);
         setGen(GOL.gen);
@@ -85,7 +82,6 @@ export default function JocForm({
       </label>
       <label>
         Platformă
-        {/* valorile din select sunt text; se convertesc înapoi în număr sau null */}
         <select
           value={platformaId ?? ""}
           onChange={(e) =>

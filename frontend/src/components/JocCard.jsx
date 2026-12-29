@@ -21,12 +21,10 @@ export default function JocCard({ joc, onToggle, onDelete }) {
         />
         <div className={`${styles.thumb} bg-${joc.gen}`}></div>
         <div>
-          {/* Titlul duce la pagina de detaliu, fără reîncărcare */}
           <Link to={`/jocuri/${joc.id}`} className={styles.title} data-testid="item-link">
             {joc.titlu}
           </Link>
           <span className="badge">{ETICHETE_GEN[joc.gen]}</span>
-          {/* numele platformei vine de la server, prin JOIN */}
           {joc.platforma_nume && (
             <span className={styles.platforma}>{joc.platforma_nume}</span>
           )}

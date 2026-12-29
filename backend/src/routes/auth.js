@@ -18,12 +18,10 @@ function creeazaToken(user) {
   );
 }
 
-// Hash-ul parolei nu pleacă niciodată către client
 function userPublic(user) {
   return { id: user.id, nume: user.nume, email: user.email };
 }
 
-// POST /auth/register
 router.post("/register", async (req, res) => {
   const nume = String(req.body?.nume ?? "").trim();
   const email = String(req.body?.email ?? "").trim().toLowerCase();
@@ -46,7 +44,6 @@ router.post("/register", async (req, res) => {
     const user = { id: result.insertId, nume, email };
     res.status(201).json({ token: creeazaToken(user), user: userPublic(user) });
   } catch (err) {
-    // email UNIQUE: o coliziune, nu o eroare de server
     if (err.code === "ER_DUP_ENTRY") {
       return res.status(409).json({ error: "Există deja un cont cu acest email" });
     }
@@ -54,7 +51,6 @@ router.post("/register", async (req, res) => {
   }
 });
 
-// POST /auth/login
 router.post("/login", async (req, res) => {
   const email = String(req.body?.email ?? "").trim().toLowerCase();
   const parola = String(req.body?.parola ?? "");
@@ -64,7 +60,6 @@ router.post("/login", async (req, res) => {
     [email]
   );
   const user = rows[0];
-  // Același mesaj pentru email inexistent și pentru parolă greșită
   const ok = user ? await bcrypt.compare(parola, user.parola_hash) : false;
   if (!ok) {
     return res.status(401).json({ error: "Email sau parolă greșită" });
@@ -72,7 +67,6 @@ router.post("/login", async (req, res) => {
   res.json({ token: creeazaToken(user), user: userPublic(user) });
 });
 
-// GET /auth/me (verifică token-ul și întoarce utilizatorul curent)
 router.get("/me", requireAuth, async (req, res) => {
   const [rows] = await pool.query(
     "SELECT id, nume, email FROM users WHERE id = ?",

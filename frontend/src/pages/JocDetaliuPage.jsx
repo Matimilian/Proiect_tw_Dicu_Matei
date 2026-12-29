@@ -5,9 +5,8 @@ import { deleteJoc, fetchJoc, fetchPlatforme, updateJoc } from "../api.js";
 import { ETICHETE_GEN } from "../constants.js";
 import styles from "./JocDetaliuPage.module.css";
 
-// Pagina unui singur joc, la adresa /jocuri/:id: afișare, editare și ștergere
 export default function JocDetaliuPage() {
-  const { id } = useParams(); // text din URL, de exemplu "3"
+  const { id } = useParams();
   const navigate = useNavigate();
   const [joc, setJoc] = useState(null);
   const [platforme, setPlatforme] = useState([]);
@@ -15,7 +14,6 @@ export default function JocDetaliuPage() {
   const [error, setError] = useState(null);
   const [editare, setEditare] = useState(false);
 
-  // Se reîncarcă dacă se schimbă id-ul din adresă
   useEffect(() => {
     let ignore = false;
 
@@ -24,7 +22,7 @@ export default function JocDetaliuPage() {
         if (!ignore) {
           setJoc(dateJoc);
           setPlatforme(datePlatforme);
-          setError(null); // o eroare de la un id anterior nu mai este valabilă
+          setError(null);
         }
       })
       .catch((err) => {
@@ -39,7 +37,6 @@ export default function JocDetaliuPage() {
     };
   }, [id]);
 
-  // „Modifică” din CRUD: PATCH, apoi se afișează ce a întors serverul
   async function handleSave(modificari) {
     const actualizat = await updateJoc(joc.id, modificari);
     setJoc(actualizat);
@@ -50,7 +47,7 @@ export default function JocDetaliuPage() {
     if (!window.confirm(`Ștergi „${joc.titlu}”?`)) return;
     try {
       await deleteJoc(joc.id);
-      navigate("/"); // pagina jocului nu mai există, deci înapoi la magazin
+      navigate("/");
     } catch (err) {
       setError(err.message);
     }

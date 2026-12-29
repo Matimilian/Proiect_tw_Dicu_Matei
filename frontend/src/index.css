@@ -1,5 +1,3 @@
-/* Stiluri globale: variabile, elemente de bază, clase comune.
-   Stilurile de componentă stau în fișiere *.module.css */
 * {
   box-sizing: border-box;
 }
@@ -171,7 +169,6 @@ a {
   text-transform: uppercase;
 }
 
-/* Culorile genurilor: miniatura din card, avatarele, bannerul din detaliu */
 .bg-actiune { background-color: #4a2b2b; }
 .bg-indie { background-color: #2b4a3a; }
 .bg-rpg { background-color: #4a3b2b; }

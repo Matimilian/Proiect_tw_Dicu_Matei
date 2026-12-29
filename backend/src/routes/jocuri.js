@@ -4,10 +4,6 @@ import { parseId, valideazaJoc } from "../validation.js";
 
 const router = Router();
 
-// Regula de proprietate: fiecare interogare filtrează după req.user.id,
-// adică după id-ul din token, niciodată după un user_id trimis de client.
-
-// JOIN cu platforme, ca răspunsul să conțină și numele platformei
 const SELECT_JOC = `
   SELECT j.id, j.titlu, j.instalat, j.gen, j.platforma_id,
          p.nume AS platforma_nume, j.created_at
@@ -15,7 +11,6 @@ const SELECT_JOC = `
   LEFT JOIN platforme p ON p.id = j.platforma_id
 `;
 
-// MariaDB întoarce BOOLEAN ca 0 sau 1
 function mapJoc(row) {
   return { ...row, instalat: Boolean(row.instalat) };
 }
@@ -28,7 +23,6 @@ async function getJoc(id, userId) {
   return rows.length ? mapJoc(rows[0]) : null;
 }
 
-// Validează :id și încarcă jocul, sau răspunde cu 400 / 404
 async function loadJoc(req, res) {
   const id = parseId(req.params.id);
   if (!id) {
@@ -43,7 +37,6 @@ async function loadJoc(req, res) {
   return joc;
 }
 
-// GET /jocuri (întâi cele de instalat, apoi cele instalate; cele mai noi primele)
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_JOC} WHERE j.user_id = ? ORDER BY j.instalat ASC, j.created_at DESC, j.id DESC`,
@@ -52,29 +45,24 @@ router.get("/", async (req, res) => {
   res.json(rows.map(mapJoc));
 });
 
-// GET /jocuri/:id
 router.get("/:id", async (req, res) => {
   const joc = await loadJoc(req, res);
   if (joc) res.json(joc);
 });
 
-// POST /jocuri
 router.post("/", async (req, res) => {
   const { erori, date } = valideazaJoc(req.body ?? {});
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  // Semnele de întrebare țin datele în afara textului SQL: fără SQL injection
   const [result] = await pool.query(
     `INSERT INTO jocuri (user_id, platforma_id, titlu, instalat, gen)
      VALUES (?, ?, ?, ?, ?)`,
     [req.user.id, date.platforma_id, date.titlu, date.instalat, date.gen]
   );
-  // Se întoarce rândul citit cu JOIN, deci și numele platformei
   res.status(201).json(await getJoc(result.insertId, req.user.id));
 });
 
-// PATCH /jocuri/:id (modificare parțială)
 router.patch("/:id", async (req, res) => {
   const joc = await loadJoc(req, res);
   if (!joc) return;
@@ -82,7 +70,7 @@ router.patch("/:id", async (req, res) => {
   if (erori.length > 0) {
     return res.status(400).json({ error: erori.join("; ") });
   }
-  const coloane = Object.keys(date); // doar câmpurile acceptate de valideazaJoc
+  const coloane = Object.keys(date);
   if (coloane.length === 0) {
     return res.status(400).json({ error: "Nimic de actualizat" });
   }
@@ -94,7 +82,6 @@ router.patch("/:id", async (req, res) => {
   res.json(await getJoc(joc.id, req.user.id));
 });
 
-// DELETE /jocuri/:id
 router.delete("/:id", async (req, res) => {
   const joc = await loadJoc(req, res);
   if (!joc) return;

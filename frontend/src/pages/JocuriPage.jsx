@@ -10,21 +10,17 @@ import {
 } from "../api.js";
 import styles from "./JocuriPage.module.css";
 
-// Pagina principală: formularul și librăria (tot ce era în App.jsx la Etapa 7)
 export default function JocuriPage() {
-  // Datele vin de la serverul Express (și din MariaDB), deci lista pornește goală
   const [jocuri, setJocuri] = useState([]);
   const [platforme, setPlatforme] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Rulează o singură dată, după prima randare
   useEffect(() => {
-    let ignore = false; // nu se setează state dacă pagina s-a închis între timp
+    let ignore = false;
 
     async function load() {
       try {
-        // cele două cereri pleacă în paralel
         const [dateJocuri, datePlatforme] = await Promise.all([
           fetchJocuri(),
           fetchPlatforme(),
@@ -46,11 +42,9 @@ export default function JocuriPage() {
     };
   }, []);
 
-  // Întâi serverul, apoi state-ul: pe ecran ajunge doar ce s-a salvat.
-  // Fără try: eroarea ajunge înapoi în formular, care o afișează lângă câmpuri.
   async function handleAdd(joc) {
-    const creat = await createJoc(joc); // serverul întoarce jocul cu id și platformă
-    setJocuri((prev) => [creat, ...prev]); // cele mai noi primele, ca la server
+    const creat = await createJoc(joc);
+    setJocuri((prev) => [creat, ...prev]);
   }
 
   async function handleToggle(id) {
@@ -89,7 +83,6 @@ export default function JocuriPage() {
           Gestionează-ți jocurile, instalează titluri noi sau deschide un joc pentru detalii.
         </p>
 
-        {/* Formularul în stânga, lista în dreapta */}
         <div className={styles.grid}>
           <div className={styles.formBox}>
             <h3 className={styles.subTitle}>Adaugă joc</h3>

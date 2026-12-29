@@ -14,7 +14,6 @@
   text-decoration: underline;
 }
 
-/* Bannerul colorat după gen, ca miniatura din card, dar mare */
 .banner {
   height: 140px;
   border-radius: 4px;
@@ -53,7 +52,6 @@
   color: var(--text-light);
 }
 
-/* Etapa 10: butoanele de sub detalii și butonul de anulare */
 .actions {
   display: flex;
   gap: 10px;

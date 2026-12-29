@@ -1,7 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "./AuthContext.jsx";
 
-// Înconjoară rutele private; trimite la /login și reține pagina cerută
 export default function ProtectedRoute() {
   const { user, verificare } = useAuth();
   const location = useLocation();

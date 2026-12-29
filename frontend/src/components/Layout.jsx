@@ -7,12 +7,10 @@ function temaInitiala() {
   return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
-// NavLink marchează singur pagina curentă
 function navClass({ isActive }) {
   return isActive ? `${styles.link} ${styles.active}` : styles.link;
 }
 
-// Antetul, navigația și subsolul, scrise o singură dată pentru toate paginile
 export default function Layout() {
   const [tema, setTema] = useState(temaInitiala);
   const { user, logout } = useAuth();
@@ -35,7 +33,6 @@ export default function Layout() {
         <div className={styles.inner}>
           <span className={styles.logo}>BEAM</span>
           <nav className={styles.nav} data-testid="nav">
-            {/* Magazinul e privat: linkul apare doar după autentificare */}
             {user && (
               <NavLink to="/" end className={navClass}>
                 MAGAZIN

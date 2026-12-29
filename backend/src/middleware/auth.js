@@ -1,6 +1,5 @@
 import jwt from "jsonwebtoken";
 
-// Protejează rutele: cere antetul "Authorization: Bearer <token>"
 export function requireAuth(req, res, next) {
   const header = req.headers.authorization || "";
   const [tip, token] = header.split(" ");
@@ -9,7 +8,6 @@ export function requireAuth(req, res, next) {
   }
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    // Singura sursă de încredere pentru id-ul utilizatorului
     req.user = { id: payload.sub, email: payload.email };
     next();
   } catch {

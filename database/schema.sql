@@ -1,9 +1,3 @@
--- Schema Beam, etapele 10 și 11
--- Rulează automat la prima pornire a containerului de MariaDB
--- (montat în /docker-entrypoint-initdb.d prin docker-compose.yml)
--- Tabela entității este "jocuri"; a doua tabelă este "platforme".
-
--- Fără această linie, diacriticele se pot salva greșit
 SET NAMES utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS beam
@@ -28,7 +22,6 @@ CREATE TABLE platforme (
   nume VARCHAR(50) NOT NULL UNIQUE
 );
 
--- gen: ENUM, aceleași valori ca în backend/src/validation.js și frontend/src/constants.js
 CREATE TABLE jocuri (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   user_id INT UNSIGNED NOT NULL,
@@ -44,17 +37,14 @@ CREATE TABLE jocuri (
   INDEX idx_jocuri_user (user_id)
 );
 
--- Date inițiale
 INSERT INTO platforme (nume) VALUES ('PC'), ('PlayStation'), ('Xbox'), ('Nintendo Switch');
 
--- Utilizatori demo, parola pentru amândoi: parola123 (hash bcrypt, cost 10)
 INSERT INTO users (id, nume, email, parola_hash) VALUES
   (1, 'Ana Demo', 'ana@beam.local',
    '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
   (2, 'Bogdan Demo', 'bogdan@beam.local',
    '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
--- Jocuri diferite pentru fiecare utilizator, ca separarea datelor să se vadă
 INSERT INTO jocuri (user_id, platforma_id, titlu, instalat, gen) VALUES
   (1, 1, 'The Witcher 3: Wild Hunt', TRUE, 'rpg'),
   (1, 1, 'Counter-Strike 2', FALSE, 'actiune'),

@@ -8,7 +8,6 @@ import "./index.css";
 createRoot(document.getElementById("root")).render(
   <StrictMode>
     <BrowserRouter>
-      {/* AuthProvider stă în BrowserRouter, ca paginile de autentificare să poată naviga */}
       <AuthProvider>
         <App />
       </AuthProvider>

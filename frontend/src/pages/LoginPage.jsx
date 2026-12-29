@@ -12,7 +12,6 @@ export default function LoginPage() {
   const [eroare, setEroare] = useState("");
   const [trimite, setTrimite] = useState(false);
 
-  // Pagina pe care utilizatorul a încercat să o deschidă înainte de redirecționare
   const destinatie = location.state?.from?.pathname || "/";
 
   if (user) return <Navigate to={destinatie} replace />;

@@ -3,10 +3,8 @@ import * as api from "../api.js";
 
 const AuthContext = createContext(null);
 
-// Ține utilizatorul curent și îl face disponibil în toată aplicația
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  // true cât timp se verifică un token salvat (la reîncărcarea paginii)
   const [verificare, setVerificare] = useState(Boolean(api.getToken()));
 
   const logout = useCallback(() => {
@@ -14,7 +12,6 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  // La pornire: dacă există token salvat, se verifică dacă mai este valid
   useEffect(() => {
     api.setUnauthorizedHandler(logout);
     if (!api.getToken()) return;
@@ -44,7 +41,6 @@ export function AuthProvider({ children }) {
   );
 }
 
-// Hook-ul stă lângă context; regula de lint de mai jos privește doar Fast Refresh
 // eslint-disable-next-line react-refresh/only-export-components
 export function useAuth() {
   const ctx = useContext(AuthContext);

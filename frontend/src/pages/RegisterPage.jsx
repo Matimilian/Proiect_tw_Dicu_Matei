@@ -40,7 +40,6 @@ export default function RegisterPage() {
       await register(nume.trim(), email, parola);
       navigate("/", { replace: true });
     } catch (err) {
-      // de exemplu 409: există deja un cont cu acest email
       setEroare(err.message);
     } finally {
       setTrimite(false);

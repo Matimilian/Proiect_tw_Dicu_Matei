@@ -1,6 +1,5 @@
 import styles from "./DesprePage.module.css";
 
-// Pagina de prezentare: ce este Beam și cum a fost construit
 export default function DesprePage() {
   return (
     <>

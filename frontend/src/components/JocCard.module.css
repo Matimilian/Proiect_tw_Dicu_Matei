@@ -69,7 +69,6 @@
   color: var(--text-main);
 }
 
-/* Jocurile neinstalate apar estompate */
 .done {
   opacity: 0.65;
 }
@@ -84,7 +83,6 @@
   }
 }
 
-/* Etapa 10: eticheta platformei, lângă badge-ul de gen */
 .platforma {
   display: inline-block;
   margin-left: 6px;
